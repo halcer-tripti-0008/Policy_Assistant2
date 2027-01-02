@@ -40,6 +40,25 @@ class Settings(BaseSettings):
     # Schema-level vector dimension (Module 2 embedding model MUST match this).
     embedding_dimension: int = Field(default=1536, ge=1, le=4096)
 
+    # Module 2: Embeddings & LLM configuration (defaults work offline for local dev/tests)
+    embedding_provider: Literal["openai", "deterministic"] = "deterministic"
+    embedding_model: str = "text-embedding-3-small"
+    embedding_api_key: str | None = None
+    embedding_base_url: str = "https://api.openai.com/v1"
+
+    llm_provider: Literal["openai", "deterministic"] = "deterministic"
+    llm_model: str = "gpt-4o-mini"
+    llm_api_key: str | None = None
+    llm_base_url: str = "https://api.openai.com/v1"
+
+    # Module 2: Ingestion chunking & RAG retrieval parameters
+    chunk_size_chars: int = Field(default=1000, ge=100, le=8000)
+    chunk_overlap_chars: int = Field(default=150, ge=0, le=2000)
+    rag_top_k: int = Field(default=5, ge=1, le=20)
+    rag_similarity_threshold: float = Field(default=0.20, ge=0.0, le=1.0)
+    rag_max_retrieval_retries: int = Field(default=2, ge=0, le=2)
+    chat_history_limit: int = Field(default=10, ge=1, le=50)
+
     # Authentication & JWT
     jwt_secret_key: str = Field(
         default="dev-only-insecure-key-change-me-in-env-1234567890",
@@ -80,12 +99,19 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
+        if self.chunk_overlap_chars >= self.chunk_size_chars:
+            raise ValueError("CHUNK_OVERLAP_CHARS must be strictly less than CHUNK_SIZE_CHARS")
+
         if self.app_env == "production":
             lowered_secret = self.jwt_secret_key.lower()
             if any(marker in lowered_secret for marker in INSECURE_SECRET_MARKERS):
                 raise ValueError("JWT_SECRET_KEY must be set to a strong unique value in production")
             if "change-me" in self.database_url.lower():
                 raise ValueError("DATABASE_URL must not use placeholder credentials in production")
+            if self.embedding_provider == "openai" and not self.embedding_api_key:
+                raise ValueError("EMBEDDING_API_KEY is required when EMBEDDING_PROVIDER=openai in production")
+            if self.llm_provider == "openai" and not self.llm_api_key:
+                raise ValueError("LLM_API_KEY is required when LLM_PROVIDER=openai in production")
         return self
 
 

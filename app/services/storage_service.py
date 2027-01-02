@@ -65,10 +65,10 @@ class StorageService:
 
         return safe_name, ext
 
-    def _validate_content_signature(self, data: bytes, ext: str, content_type: str) -> None:
+    def _validate_content_signature(self, data: bytes, ext: str, content_type: str) -> str:
         allowed_mimes = ALLOWED_CONTENT_TYPES.get(ext, set())
-        normalized_mime = content_type.split(";")[0].strip().lower()
-        if normalized_mime and allowed_mimes and normalized_mime not in allowed_mimes:
+        normalized_mime = content_type.split(";")[0].strip().lower() or "application/octet-stream"
+        if allowed_mimes and normalized_mime not in allowed_mimes:
             raise BadRequestError(
                 f"Content type '{normalized_mime}' is not valid for '{ext}' files"
             )
@@ -87,6 +87,8 @@ class StorageService:
             except UnicodeDecodeError as exc:
                 raise BadRequestError("Uploaded .md file must be valid UTF-8 text") from exc
 
+        return normalized_mime[:150]
+
     async def save_upload(
         self,
         *,
@@ -95,7 +97,7 @@ class StorageService:
         version_number: int,
     ) -> StoredFile:
         safe_name, ext = self._sanitize_filename(upload.filename)
-        content_type = upload.content_type or "application/octet-stream"
+        raw_content_type = upload.content_type or "application/octet-stream"
 
         # Bounded read prevents buffering huge files in memory.
         data = await upload.read(self.max_size_bytes + 1)
@@ -106,7 +108,7 @@ class StorageService:
                 f"File exceeds maximum allowed size of {self.max_size_bytes} bytes"
             )
 
-        self._validate_content_signature(data, ext, content_type)
+        normalized_content_type = self._validate_content_signature(data, ext, raw_content_type)
 
         checksum = hashlib.sha256(data).hexdigest()
         doc_dir = (self.base_dir / str(document_id)).resolve()
@@ -124,7 +126,7 @@ class StorageService:
 
         return StoredFile(
             original_filename=safe_name,
-            content_type=content_type,
+            content_type=normalized_content_type,
             relative_storage_path=relative_path,
             file_size_bytes=len(data),
             sha256_checksum=checksum,

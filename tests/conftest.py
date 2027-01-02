@@ -46,7 +46,8 @@ def migrated_engine(test_database_url: str):
     """Apply Alembic migrations to the dedicated PostgreSQL test database once per session."""
     alembic_cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(PROJECT_ROOT / "alembic"))
-    alembic_cfg.set_main_option("sqlalchemy.url", test_database_url)
+    # Escape '%' because ConfigParser treats '%' as interpolation syntax.
+    alembic_cfg.set_main_option("sqlalchemy.url", test_database_url.replace("%", "%%"))
     command.upgrade(alembic_cfg, "head")
 
     engine = create_engine(test_database_url, pool_pre_ping=True, future=True)

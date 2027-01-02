@@ -9,7 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.api.routers import auth, documents
+from app.api.routers import admin, auth, chats, documents
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
@@ -35,13 +35,15 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description="Secure employee policy management backend (Module 1).",
+        description="Secure employee policy assistant backend (Module 1 + Module 2 RAG/LangGraph).",
         lifespan=lifespan,
     )
 
     register_exception_handlers(application)
     application.include_router(auth.router)
     application.include_router(documents.router)
+    application.include_router(chats.router)
+    application.include_router(admin.router)
 
     @application.get("/health", tags=["health"])
     def health() -> dict[str, str]:

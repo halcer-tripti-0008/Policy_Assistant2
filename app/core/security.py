@@ -99,8 +99,13 @@ class LoginRateLimiter:
     def check(self, key: str, max_attempts: int, window_seconds: int) -> None:
         now = datetime.now(timezone.utc)
         with self._lock:
-            bucket = self._attempts[key]
+            bucket = self._attempts.get(key)
+            if bucket is None:
+                return
             self._prune(bucket, now, window_seconds)
+            if not bucket:
+                self._attempts.pop(key, None)
+                return
             if len(bucket) >= max_attempts:
                 raise RateLimitError("Too many failed login attempts. Please try again later.")
 

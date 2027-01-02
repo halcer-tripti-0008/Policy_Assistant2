@@ -11,9 +11,12 @@ from app.models.user import User
 from app.schemas.document import (
     DocumentDeleteResponse,
     DocumentDetailResponse,
+    DocumentIngestionResponse,
     DocumentListResponse,
 )
+from app.rag.embeddings import EmbeddingProvider, get_embedding_provider
 from app.services.document_service import DocumentService
+from app.services.ingestion_service import IngestionService
 from app.services.storage_service import StorageService
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -22,6 +25,11 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 def get_storage_service() -> StorageService:
     """Dependency hook so tests can easily swap in a temporary upload directory."""
     return StorageService()
+
+
+def get_embedding_provider_dep() -> EmbeddingProvider:
+    """Dependency hook so tests can inject a mock embedding provider."""
+    return get_embedding_provider()
 
 
 @router.post("", response_model=DocumentDetailResponse, status_code=status.HTTP_201_CREATED)
@@ -111,3 +119,36 @@ def delete_document(
     """Admin-only: soft-delete document metadata and remove associated chunks and stored files."""
     service = DocumentService(db=db, storage=storage)
     return service.delete_document(document_id=document_id, actor=current_admin)
+
+
+@router.post(
+    "/{document_id}/versions/{version_id}/ingest",
+    response_model=DocumentIngestionResponse,
+    status_code=status.HTTP_200_OK,
+)
+def ingest_document_version(
+    document_id: uuid.UUID,
+    version_id: uuid.UUID,
+    _current_admin: Annotated[User, Depends(require_admin)],
+    db: Annotated[Session, Depends(get_db)],
+    storage: Annotated[StorageService, Depends(get_storage_service)],
+    embedding_provider: Annotated[EmbeddingProvider, Depends(get_embedding_provider_dep)],
+) -> DocumentIngestionResponse:
+    """Admin-only: parse, chunk, embed, and promote a pending policy document version."""
+    result = IngestionService(
+        db=db,
+        storage=storage,
+        embedding_provider=embedding_provider,
+    ).process_version(
+        document_id=document_id,
+        version_id=version_id,
+    )
+    return DocumentIngestionResponse(
+        document_id=result.document_id,
+        version_id=result.version_id,
+        status=result.status,
+        is_current=result.is_current,
+        chunk_count=result.chunk_count,
+        embedding_model=result.embedding_model,
+        error_message=result.error_message,
+    )

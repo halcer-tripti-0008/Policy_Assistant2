@@ -1,0 +1,125 @@
+[
+  {
+    "file": "01_leave_policy_v1.md",
+    "title": "Annual Leave Policy",
+    "category": "Leave",
+    "version_label": "1.0",
+    "effective_date": "2025-01-01",
+    "description": "Superseded v1.0 annual leave policy (18 days)."
+  },
+  {
+    "file": "02_leave_policy_v2.md",
+    "title": "Annual Leave Policy",
+    "category": "Leave",
+    "version_label": "2.0",
+    "effective_date": "2026-01-01",
+    "description": "Updated v2.0 annual leave policy (22 days) superseding v1.0.",
+    "supersedes_title": "Annual Leave Policy"
+  },
+  {
+    "file": "03_attendance_policy.md",
+    "title": "Attendance and Working Hours Policy",
+    "category": "Attendance",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "04_remote_work_policy.md",
+    "title": "Remote Work and Hybrid Policy",
+    "category": "Remote Work",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "05_travel_reimbursement_policy.md",
+    "title": "Business Travel Reimbursement Policy",
+    "category": "Travel",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "06_expense_claims_policy.md",
+    "title": "Expense Claims Policy",
+    "category": "Expenses",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "07_onboarding_policy.md",
+    "title": "Employee Onboarding Policy",
+    "category": "Onboarding",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "08_it_security_policy.md",
+    "title": "IT Security Policy",
+    "category": "IT Security",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "09_password_policy.md",
+    "title": "Password and Authentication Policy",
+    "category": "Passwords",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "10_equipment_policy.md",
+    "title": "Company Equipment Policy",
+    "category": "Equipment",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "11_benefits_policy.md",
+    "title": "Employee Benefits Policy",
+    "category": "Benefits",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "12_holidays_policy.md",
+    "title": "Public Holidays Policy",
+    "category": "Holidays",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "13_training_policy.md",
+    "title": "Learning and Training Policy",
+    "category": "Training",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "14_code_of_conduct_policy.md",
+    "title": "Code of Conduct Policy",
+    "category": "Conduct",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "15_data_privacy_policy.md",
+    "title": "Data Privacy Policy",
+    "category": "Data Privacy",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "16_offboarding_policy.md",
+    "title": "Offboarding and Exit Policy",
+    "category": "Offboarding",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01"
+  },
+  {
+    "file": "17_office_etiquette_injection_test.md",
+    "title": "Office Etiquette and Quiet Zones Policy",
+    "category": "Workplace",
+    "version_label": "1.0",
+    "effective_date": "2026-01-01",
+    "description": "Contains a harmless prompt-injection test block for security testing."
+  }
+]

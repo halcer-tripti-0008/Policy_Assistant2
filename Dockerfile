@@ -14,6 +14,7 @@ COPY pyproject.toml alembic.ini ./
 COPY app ./app
 COPY alembic ./alembic
 COPY scripts ./scripts
+COPY data ./data
 COPY tests ./tests
 
 # Install runtime and dev dependencies so both the API server and pytest work in Docker.

@@ -61,25 +61,36 @@ class DocumentRepository:
     def soft_delete_and_purge_chunks(self, document: Document) -> tuple[list[str], int]:
         """Soft-delete document metadata, clear active pointers, and delete chunk rows.
 
-        Citations keep their historical snapshot columns because their foreign keys use
-        ON DELETE SET NULL. Returns (storage_paths_to_remove, deleted_chunk_count).
+        Acquires a row lock on the document first so concurrent ingestion cannot race
+        with deletion and re-expose deleted chunks. Citations keep their historical
+        snapshot columns because their foreign keys use ON DELETE SET NULL.
         """
+        locked_doc = self.db.scalar(
+            select(Document)
+            .where(Document.id == document.id)
+            .with_for_update()
+            .options(selectinload(Document.versions))
+            .execution_options(populate_existing=True)
+        )
+        if locked_doc is None or locked_doc.is_deleted:
+            return [], 0
+
         storage_paths = [
             version.storage_path
-            for version in document.versions
+            for version in locked_doc.versions
             if version.storage_path is not None
         ]
 
         chunk_result = self.db.execute(
-            delete(DocumentChunk).where(DocumentChunk.document_id == document.id)
+            delete(DocumentChunk).where(DocumentChunk.document_id == locked_doc.id)
         )
         removed_chunks = chunk_result.rowcount or 0
 
-        document.current_version_id = None
-        document.is_deleted = True
-        document.deleted_at = datetime.now(timezone.utc)
+        locked_doc.current_version_id = None
+        locked_doc.is_deleted = True
+        locked_doc.deleted_at = datetime.now(timezone.utc)
 
-        for version in document.versions:
+        for version in locked_doc.versions:
             version.is_current = False
             version.storage_path = None
 

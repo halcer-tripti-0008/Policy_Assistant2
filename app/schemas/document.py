@@ -66,3 +66,13 @@ class DocumentDeleteResponse(BaseModel):
     deleted: bool
     removed_chunks: int
     removed_files: int
+
+
+class DocumentIngestionResponse(BaseModel):
+    document_id: uuid.UUID
+    version_id: uuid.UUID
+    status: str
+    is_current: bool
+    chunk_count: int
+    embedding_model: str | None
+    error_message: str | None = None
